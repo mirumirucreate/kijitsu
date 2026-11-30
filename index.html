@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>支払期日・営業日 計算ツール（祝日対応）</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1f2a2e;--sub:#66727a;--line:#e3e1da;--accent:#1d6b5f;--accent-soft:#e4f0ec;--red:#c0392b;--red-soft:#fbeceb;--blue:#2563a8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;line-height:1.6;font-size:16px}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:20px;margin:4px 0 4px;letter-spacing:.02em}
+.lead{color:var(--sub);font-size:13px;margin:0 0 16px}
+.tabs{display:flex;gap:6px;background:#e9e7e0;padding:4px;border-radius:12px;margin-bottom:14px}
+.tabs button{flex:1;border:0;background:transparent;padding:10px 4px;border-radius:9px;font-size:14px;font-weight:600;color:var(--sub);cursor:pointer;font-family:inherit}
+.tabs button.on{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.panel{display:none}.panel.on{display:block}
+label{display:block;font-size:13px;font-weight:600;color:var(--sub);margin:12px 0 6px}
+label:first-child{margin-top:0}
+input,select{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-family:inherit}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.check{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;color:var(--ink);margin:8px 0}
+.check input{width:20px;height:20px;accent-color:var(--accent)}
+.result{background:var(--accent-soft);border-radius:12px;padding:14px 16px;margin-top:16px}
+.result .big{font-size:20px;font-weight:700;color:var(--accent);letter-spacing:.02em}
+.result .note{font-size:13px;color:var(--sub);margin-top:4px}
+.result.warn{background:var(--red-soft)}.result.warn .big{color:var(--red);font-size:16px}
+.copy{margin-top:10px;border:1px solid var(--accent);background:#fff;color:var(--accent);padding:8px 14px;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.steps{font-size:13px;color:var(--ink);margin:10px 0 0;padding-left:18px}
+.steps li{margin:2px 0}
+.hlist{list-style:none;margin:0;padding:0}
+.hlist li{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.hlist li:last-child{border-bottom:0}
+.hlist .d{width:92px;font-variant-numeric:tabular-nums;font-weight:600}
+.hlist .w{width:22px;text-align:center;font-size:13px;font-weight:700;border-radius:6px;padding:1px 0}
+.w.sun{color:var(--red)}.w.sat{color:var(--blue)}
+.hlist .n{flex:1}
+.hlist .tag{font-size:11px;color:var(--sub);background:#f0eee8;border-radius:6px;padding:1px 6px}
+.hlist li.past{opacity:.45}
+.next{font-size:14px;margin-bottom:10px}
+.next b{color:var(--accent)}
+.foot{font-size:12px;color:var(--sub);margin-top:18px}
+.settings summary{font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>支払期日・営業日 計算ツール</h1>
+<p class="lead">土日・祝日・振替休日を自動でよけて計算します。入力はこの端末の中だけで処理され、どこにも送信されません。</p>
+
+<div class="tabs">
+<button data-tab="pay" class="on">支払期日</button>
+<button data-tab="biz">営業日</button>
+<button data-tab="list">祝日一覧</button>
+</div>
+
+<div class="card settings">
+<details>
+<summary>休みの設定</summary>
+<label class="check"><input type="checkbox" id="optSat" checked>土曜日を休みにする</label>
+<label class="check"><input type="checkbox" id="optNewyear">年末年始（12/29〜1/3）を休みにする</label>
+</details>
+</div>
+
+<!-- 支払期日 -->
+<div class="panel on" id="pay">
+<div class="card">
+<label for="pDate">取引日・納品日</label>
+<input type="date" id="pDate">
+<div class="row">
+<div><label for="pClose">締め日</label>
+<select id="pClose"></select></div>
+<div><label for="pMonth">支払月</label>
+<select id="pMonth">
+<option value="0">当月</option>
+<option value="1" selected>翌月</option>
+<option value="2">翌々月</option>
+<option value="3">3か月後</option>
+</select></div>
+</div>
+<div class="row">
+<div><label for="pDay">支払日</label>
+<select id="pDay"></select></div>
+<div><label for="pAdj">支払日が休みなら</label>
+<select id="pAdj">
+<option value="prev">前の営業日</option>
+<option value="next">次の営業日</option>
+<option value="none">そのまま</option>
+</select></div>
+</div>
+<div id="pOut"></div>
+</div>
+</div>
+
+<!-- 営業日 -->
+<div class="panel" id="biz">
+<div class="card">
+<label for="bDate">起算日</label>
+<input type="date" id="bDate">
+<div class="row">
+<div><label for="bNum">営業日数</label>
+<input type="number" id="bNum" value="5" min="1" max="999" inputmode="numeric"></div>
+<div><label for="bDir">向き</label>
+<select id="bDir">
+<option value="1">後（〇営業日後）</option>
+<option value="-1">前（〇営業日前）</option>
+</select></div>
+</div>
+<label class="check"><input type="checkbox" id="bInclude">起算日を1日目として数える</label>
+<div id="bOut"></div>
+</div>
+</div>
+
+<!-- 祝日一覧 -->
+<div class="panel" id="list">
+<div class="card">
+<label for="lYear">年</label>
+<select id="lYear"></select>
+<div style="height:12px"></div>
+<div class="next" id="lNext"></div>
+<ul class="hlist" id="lList"></ul>
+</div>
+</div>
+
+<p class="foot">祝日は現在の祝日法に基づいて自動計算しています（2020年〜2099年）。法改正や臨時の祝日、会社独自の休業日には対応していません。大切な期日は念のため取引先とも確認してください。</p>
+</div>
+
+<script>
+// 日本の祝日計算（2020年〜2099年、現行の祝日法に基づく）
+function nthMonday(y, m, n) {
+  const first = new Date(y, m - 1, 1).getDay();
+  const offset = (8 - first) % 7; // 最初の月曜までの日数
+  return 1 + offset + (n - 1) * 7;
+}
+function shunbun(y) {
+  return Math.floor(20.8431 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
+}
+function shubun(y) {
+  return Math.floor(23.2488 + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4));
+}
+function key(y, m, d) {
+  return y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+}
+function getHolidays(y) {
+  const h = {};
+  const add = (m, d, name) => { h[key(y, m, d)] = name; };
+  add(1, 1, "元日");
+  add(1, nthMonday(y, 1, 2), "成人の日");
+  add(2, 11, "建国記念の日");
+  add(2, 23, "天皇誕生日");
+  add(3, shunbun(y), "春分の日");
+  add(4, 29, "昭和の日");
+  add(5, 3, "憲法記念日");
+  add(5, 4, "みどりの日");
+  add(5, 5, "こどもの日");
+  if (y === 2020) { add(7, 23, "海の日"); add(7, 24, "スポーツの日"); add(8, 10, "山の日"); }
+  else if (y === 2021) { add(7, 22, "海の日"); add(7, 23, "スポーツの日"); add(8, 8, "山の日"); }
+  else { add(7, nthMonday(y, 7, 3), "海の日"); add(8, 11, "山の日"); add(10, nthMonday(y, 10, 2), "スポーツの日"); }
+  add(9, nthMonday(y, 9, 3), "敬老の日");
+  add(9, shubun(y), "秋分の日");
+  add(11, 3, "文化の日");
+  add(11, 23, "勤労感謝の日");
+
+  // 国民の休日（祝日にはさまれた平日）
+  const base = Object.keys(h).sort();
+  for (const k of base) {
+    const d = new Date(k + "T00:00:00");
+    const next = new Date(d); next.setDate(d.getDate() + 1);
+    const next2 = new Date(d); next2.setDate(d.getDate() + 2);
+    const k1 = fmtKey(next), k2 = fmtKey(next2);
+    if (!h[k1] && h[k2] && next.getDay() !== 0 && next.getFullYear() === y) h[k1] = "国民の休日";
+  }
+  // 振替休日（日曜の祝日の次の、祝日でない日）
+  for (const k of Object.keys(h).sort()) {
+    const d = new Date(k + "T00:00:00");
+    if (d.getDay() === 0 && h[k] !== "振替休日") {
+      const n = new Date(d);
+      do { n.setDate(n.getDate() + 1); } while (h[fmtKey(n)]);
+      if (n.getFullYear() === y) h[fmtKey(n)] = "振替休日";
+    }
+  }
+  return h;
+}
+function fmtKey(d) { return key(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
+
+
+const WD=["日","月","火","水","木","金","土"];
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+const toKey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const fmt=d=>d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日（"+WD[d.getDay()]+"）";
+const lastDay=(y,m)=>new Date(y,m,0).getDate(); // m:1-12
+const cache={};
+function hol(y){return cache[y]||(cache[y]=getHolidays(y))}
+function offReason(d){
+  const k=toKey(d),h=hol(d.getFullYear());
+  if(h[k])return h[k];
+  const w=d.getDay();
+  if(w===0)return "日曜日";
+  if(w===6&&$("optSat").checked)return "土曜日";
+  if($("optNewyear").checked){const m=d.getMonth()+1,dd=d.getDate();if((m===12&&dd>=29)||(m===1&&dd<=3))return "年末年始";}
+  return null;
+}
+function inRange(d){const y=d.getFullYear();return y>=2020&&y<=2099}
+function warn(msg){return '<div class="result warn"><div class="big">'+msg+'</div></div>'}
+function resultBox(big,note,steps,copyText){
+  let h='<div class="result"><div class="big">'+big+'</div>';
+  if(note)h+='<div class="note">'+note+'</div>';
+  if(steps&&steps.length)h+='<ul class="steps">'+steps.map(s=>"<li>"+s+"</li>").join("")+"</ul>";
+  h+='<button class="copy" data-copy="'+copyText.replace(/"/g,"&quot;")+'">結果をコピー</button></div>';
+  return h;
+}
+
+// 支払期日
+function calcPay(){
+  const v=$("pDate").value;if(!v){$("pOut").innerHTML="";return}
+  const t=parse(v);if(!inRange(t)){$("pOut").innerHTML=warn("2020年〜2099年の日付を入れてください");return}
+  const c=+$("pClose").value,off=+$("pMonth").value,p=+$("pDay").value,adj=$("pAdj").value;
+  let cy=t.getFullYear(),cm=t.getMonth()+1,cd;
+  if(c===0){cd=lastDay(cy,cm)}
+  else if(t.getDate()<=c){cd=c}
+  else{cm++;if(cm>12){cm=1;cy++}cd=c}
+  const closing=new Date(cy,cm-1,cd);
+  let py=cy,pm=cm+off;while(pm>12){pm-=12;py++}
+  const pd=p===0?lastDay(py,pm):Math.min(p,lastDay(py,pm));
+  let pay=new Date(py,pm-1,pd);
+  if(pay<closing){$("pOut").innerHTML=warn("支払日が締め日より前になります。支払月か支払日を見直してください");return}
+  const steps=["締め日："+fmt(closing),"本来の支払日："+fmt(pay)];
+  let note="";
+  const r=offReason(pay);
+  if(r&&adj!=="none"){
+    const step=adj==="prev"?-1:1;const orig=new Date(pay);
+    do{pay.setDate(pay.getDate()+step)}while(offReason(pay));
+    note=fmt(orig)+"は"+r+"のため、"+(adj==="prev"?"前":"次")+"の営業日にずらしました";
+  }else if(r){note="この日は"+r+"です（ずらさない設定）"}
+  if(!inRange(pay)){$("pOut").innerHTML=warn("2099年より先の日付は計算できません");return}
+  $("pOut").innerHTML=resultBox("支払期日："+fmt(pay),note,steps,"支払期日："+fmt(pay));
+}
+
+// 営業日
+function calcBiz(){
+  const v=$("bDate").value,n=parseInt($("bNum").value,10);
+  if(!v||!n||n<1){$("bOut").innerHTML="";return}
+  const s=parse(v);if(!inRange(s)){$("bOut").innerHTML=warn("2020年〜2099年の日付を入れてください");return}
+  if(n>999){$("bOut").innerHTML=warn("営業日数は999までにしてください");return}
+  const dir=+$("bDir").value,inc=$("bInclude").checked;
+  const d=new Date(s);const skipped=[];let count=0;
+  if(inc&&!offReason(d)){count=1}
+  while(count<n){
+    d.setDate(d.getDate()+dir);
+    if(!inRange(d)){$("bOut").innerHTML=warn("2020年〜2099年の範囲を超えました");return}
+    const r=offReason(d);
+    if(r){if(r!=="土曜日"&&r!=="日曜日")skipped.push((d.getMonth()+1)+"/"+d.getDate()+" "+r)}else count++;
+  }
+  const label=n+"営業日"+(dir>0?"後":"前");
+  const steps=skipped.length?["途中の祝日・休み："+skipped.join("、")]:[];
+  let note="";if(inc&&offReason(s))note="起算日が休みのため、1日目には数えていません";
+  $("bOut").innerHTML=resultBox(label+"："+fmt(d),note,steps,fmt(s)+"の"+label+"："+fmt(d));
+}
+
+// 祝日一覧
+function renderList(){
+  const y=+$("lYear").value,h=hol(y),today=toKey(new Date());
+  const keys=Object.keys(h).sort();
+  $("lList").innerHTML=keys.map(k=>{
+    const d=parse(k),w=d.getDay();
+    const cls=w===0?"sun":w===6?"sat":"";
+    const tag=w===6?'<span class="tag">土曜と重なる</span>':"";
+    return '<li class="'+(k<today?"past":"")+'"><span class="d">'+(d.getMonth()+1)+"月"+d.getDate()+'日</span><span class="w '+cls+'">'+WD[w]+'</span><span class="n">'+h[k]+"</span>"+tag+"</li>";
+  }).join("");
+  const nowY=new Date().getFullYear();
+  let nk=null;
+  for(const yy of [nowY,nowY+1]){const hh=hol(yy);nk=Object.keys(hh).sort().find(k=>k>=today);if(nk){const d=parse(nk);const days=Math.round((d-parse(today))/864e5);$("lNext").innerHTML="次の祝日："+'<b>'+fmt(d)+" "+hh[nk]+"</b>"+(days===0?"（今日）":"（あと"+days+"日）");break}}
+  $("lNext").insertAdjacentHTML("beforeend","<br>"+y+"年の祝日・休日："+keys.length+"日");
+}
+
+// 初期化
+(function(){
+  const cl=$("pClose");cl.innerHTML='<option value="0">末日</option>'+Array.from({length:28},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+"日</option>").join("");
+  const pd=$("pDay");pd.innerHTML='<option value="0">末日</option>'+Array.from({length:31},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+"日</option>").join("");
+  const today=toKey(new Date());$("pDate").value=today;$("bDate").value=today;
+  const ly=$("lYear"),cy=new Date().getFullYear();
+  for(let y=2020;y<=2099;y++)ly.insertAdjacentHTML("beforeend",'<option value="'+y+'"'+(y===cy?" selected":"")+">"+y+"年</option>");
+  document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
+    document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+    document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===b.dataset.tab));
+  }));
+  const all=()=>{calcPay();calcBiz();renderList()};
+  document.querySelectorAll("input,select").forEach(e=>{e.addEventListener("input",all);e.addEventListener("change",all)});
+  document.addEventListener("click",e=>{
+    const b=e.target.closest(".copy");if(!b)return;
+    const t=b.dataset.copy;
+    const done=()=>{b.textContent="コピーしました";setTimeout(()=>b.textContent="結果をコピー",1500)};
+    try{navigator.clipboard.writeText(t).then(done,()=>fallback(t,done))}catch(_){fallback(t,done)}
+  });
+  function fallback(t,done){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(_){}a.remove()}
+  all();
+})();
+</script>
+</body>
+</html>
