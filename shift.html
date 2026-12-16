@@ -46,6 +46,8 @@ th{background:#faf9f6;font-weight:600;color:var(--sub);font-size:12px}
 #grid .sun{color:var(--red)}#grid .sat{color:var(--blue)}
 #grid input.c{width:44px;height:34px;border:0;border-radius:0;text-align:center;padding:0;font-size:14px;font-weight:600;background:transparent}
 #grid input.c:focus{outline:2px solid var(--accent);outline-offset:-2px;background:#fff}
+#grid td.off{background:#eeece6}
+#grid td.off input.c{color:#a3abb0;font-weight:500}
 #grid td.lv-err{background:var(--red-soft)}
 #grid td.lv-warn{background:var(--yellow-soft)}
 #grid td.lv-rule{background:var(--blue-soft)}
@@ -72,6 +74,7 @@ th{background:#faf9f6;font-weight:600;color:var(--sub);font-size:12px}
 .issues .who{font-weight:700;margin-right:6px}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--sub);margin-top:8px}
 .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+.legend .l0::before{background:#eeece6;border:1px solid #c9c5bb}
 .legend .l1::before{background:var(--red-soft);border:1px solid var(--red)}
 .legend .l2::before{background:var(--yellow-soft);border:1px solid var(--yellow)}
 .legend .l3::before{background:var(--blue-soft);border:1px solid var(--blue)}
@@ -186,7 +189,7 @@ textarea{width:100%;min-height:110px;font-size:13px}
 <h2>⑤ シフト表</h2>
 <p class="hint" style="margin:0 0 8px">マスに記号を入れてください。色の付いたマスは、パソコンならマウスを乗せると理由と時間の内訳が出ます。Excelやスプレッドシートでコピーした範囲を、マスをクリックして貼り付けると、まとめて入ります（名前の列ごと貼り付けてもOK）。</p>
 <div class="tblwrap"><table id="grid"></table></div>
-<div class="legend"><span class="l1">法律違反</span><span class="l2">注意</span><span class="l3">職場ルール</span><span class="l4">入力の確認</span></div>
+<div class="legend"><span class="l0">休み</span><span class="l1">法律違反</span><span class="l2">注意</span><span class="l3">職場ルール</span><span class="l4">入力の確認</span></div>
 <div class="btns noprint">
   <button class="btn" id="sample">見本を入れてみる</button>
   <button class="btn" id="saveFile">ファイルに保存</button>
@@ -515,8 +518,8 @@ function renderResults(){
   const r=compute();last=r;
   // セルの色
   document.querySelectorAll("#grid td[data-cell]").forEach(td=>{
-    const k=td.dataset.cell,lv=r.cellLv[k];td.className=lv?"lv-"+lv:"";
-    const inp=td.firstChild;const msgs=r.issues.filter(x=>x.d!=null&&x.si+"_"+x.d===k).map(x=>"【"+LV[x.lv]+"】"+x.msg);
+    const k=td.dataset.cell,lv=r.cellLv[k];const inp=td.firstChild;const v=norm(inp.value);
+    td.className=lv?"lv-"+lv:(v&&OFF.has(v)?"off":"");const msgs=r.issues.filter(x=>x.d!=null&&x.si+"_"+x.d===k).map(x=>"【"+LV[x.lv]+"】"+x.msg);
     inp.title=[r.cellInfo[k]||""].concat(msgs).filter(Boolean).join("\n");
   });
   // 人数の行
