@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>仕込み量 計算ツール（食数から食材の合計を自動計算）</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1f2a2e;--sub:#66727a;--line:#e3e1da;--accent:#1d6b5f;--accent-soft:#e4f0ec;--red:#c0392b;--red-soft:#fbeceb;--yellow:#9a6a00;--yellow-soft:#fdf3d8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;line-height:1.6;font-size:15px}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 56px}
+h1{font-size:20px;margin:4px 0 4px;letter-spacing:.02em}
+h2{font-size:16px;margin:0 0 10px}
+h3{font-size:15px;margin:0}
+.lead{color:var(--sub);font-size:13px;margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+input,select{font-size:15px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-family:inherit;max-width:100%}
+input:focus,select:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+.hint{font-size:12px;color:var(--sub);margin:6px 0 0}
+.btn{border:1px solid var(--accent);background:#fff;color:var(--accent);padding:7px 14px;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn.main{background:var(--accent);color:#fff}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn.sm{padding:4px 10px;font-size:13px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.x{border:0;background:none;color:var(--sub);cursor:pointer;font-size:18px;padding:2px 6px;line-height:1}
+.x:hover{color:var(--red)}
+.tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:#fff;color:var(--sub);padding:9px 16px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.panel{display:none}.panel.on{display:block}
+.tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:middle}
+th{background:#faf9f6;font-weight:600;color:var(--sub);font-size:12px;white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+.menu{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fff}
+.menuhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.menuhead input.mname{flex:1;min-width:160px;font-weight:700}
+.ing input.iname{width:100%;min-width:110px}
+.ing input.iqty{width:84px;text-align:right}
+.ing input.iunit{width:64px}
+.ing td{padding:4px}
+.unit input{width:100%}
+.unit input.n{width:84px;text-align:right}
+.unit select{width:100%}
+.unit td{padding:4px}
+.counts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.cnt{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+.cnt .nm{flex:1;font-weight:600;font-size:14px;word-break:break-all}
+.cnt input{width:76px;text-align:right;font-weight:700}
+.cnt .u{font-size:13px;color:var(--sub)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.row label{font-size:13px;font-weight:600;color:var(--sub);display:block;margin-bottom:4px}
+.big{font-size:17px;font-weight:700}
+.prep{font-weight:700;color:var(--accent);white-space:nowrap}
+.from{font-size:12px;color:var(--sub)}
+.empty{color:var(--sub);font-size:14px;padding:14px;text-align:center;border:1px dashed var(--line);border-radius:10px}
+.note{background:var(--yellow-soft);color:var(--yellow);border-radius:10px;padding:8px 12px;font-size:13px;margin-top:10px}
+.ok{background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:8px 12px;font-size:13px;margin-top:10px;display:none}
+.printhead{display:none}
+.chk{width:22px;height:22px;border:1.5px solid var(--sub);border-radius:4px;display:inline-block}
+.onlyprint{display:none}
+@media print{
+  body{background:#fff;font-size:12pt}
+  .wrap{max-width:none;padding:0}
+  .noprint,.tabs,h1,.lead,.panel:not(#p-calc){display:none!important}
+  #p-calc{display:block!important}
+  .card{border:0;padding:0;margin:0}
+  .printhead{display:block;margin-bottom:8px}
+  .printhead h2{font-size:16pt;margin:0}
+  th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  th,td{padding:5px 6px;border-bottom:1px solid #999}
+  .onlyprint{display:table-cell}
+  tr{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>仕込み量 計算ツール</h1>
+  <p class="lead">メニューごとの食数を入れるだけで、食材ごとの必要量を合計します。同じ食材を使うメニューが複数あっても自動で足し算。仕込み表はそのまま印刷できます。登録不要・この画面だけで動きます。</p>
+
+  <div class="tabs noprint">
+    <button class="tab on" data-tab="calc">① 今日の仕込み</button>
+    <button class="tab" data-tab="menu">② メニュー登録</button>
+    <button class="tab" data-tab="unit">③ 仕込み単位</button>
+    <button class="tab" data-tab="data">保存・読み込み</button>
+  </div>
+
+  <!-- ① 今日の仕込み -->
+  <section class="panel on" id="p-calc">
+    <div class="card noprint">
+      <h2>食数を入力</h2>
+      <div class="row" style="margin-bottom:12px">
+        <div><label for="date">日付</label><input type="date" id="date"></div>
+        <div><label for="extra">予備（多めに）</label><input type="number" id="extra" min="0" step="1" style="width:80px;text-align:right"> %</div>
+        <div><button class="btn sm" id="clearCounts">食数をすべて0にする</button></div>
+      </div>
+      <div class="counts" id="counts"></div>
+      <p class="hint">予備は、ロスや追加注文に備えて全体を多めにする割合です（例：10%なら1.1倍）。</p>
+    </div>
+
+    <div class="card">
+      <div class="printhead"><h2 id="printTitle">仕込み表</h2><div id="printSub" class="from"></div></div>
+      <div class="noprint" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+        <h2 style="margin:0">仕込み表（食材ごとの合計）</h2>
+        <button class="btn main" id="printBtn">🖨 印刷する</button>
+      </div>
+      <div id="result"></div>
+    </div>
+  </section>
+
+  <!-- ② メニュー登録 -->
+  <section class="panel" id="p-menu">
+    <div class="card">
+      <h2>メニューと1食分の分量</h2>
+      <p class="hint" style="margin:0 0 10px">メニューごとに、使う食材と<b>1食あたりの量</b>を登録します。食材名と単位が同じものは、仕込み表で1行にまとめて合計されます（「玉ねぎ」と「たまねぎ」は別の食材になるので、書き方をそろえてください）。</p>
+      <div id="menus"></div>
+      <div class="btns">
+        <button class="btn main" id="addMenu">＋ メニューを追加</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ 仕込み単位 -->
+  <section class="panel" id="p-unit">
+    <div class="card">
+      <h2>仕込み単位（なくても使えます）</h2>
+      <p class="hint" style="margin:0 0 10px">お店で使う単位に直したい食材だけ設定します。例：「カレーソース」を<b>1仕込み＝250g</b>にすると、750gは「3仕込み」と表示。「玉ねぎ」を<b>1個＝200g</b>にすると、900gは「4.5個」→ 切り上げ設定で「5個」。</p>
+      <div class="tblwrap">
+        <table class="unit">
+          <thead><tr><th>食材（単位）</th><th>呼び方</th><th class="num">1つあたりの量</th><th>端数</th></tr></thead>
+          <tbody id="units"></tbody>
+        </table>
+      </div>
+      <p class="hint">食材はメニュー登録から自動で並びます。呼び方を空にすると換算しません。</p>
+    </div>
+  </section>
+
+  <!-- 保存・読み込み -->
+  <section class="panel" id="p-data">
+    <div class="card">
+      <h2>データの保存</h2>
+      <p class="hint" style="margin:0 0 6px">入力した内容は、このブラウザに自動で保存されます。ただし、ブラウザの履歴削除や別のパソコン・スマホでは消える（見えない）ため、<b>ときどき「バックアップを保存」</b>してください。</p>
+      <div class="btns">
+        <button class="btn main" id="exportBtn">バックアップを保存（ファイル）</button>
+        <label class="btn" for="importFile" style="display:inline-block">バックアップを読み込む</label>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+      </div>
+      <div class="ok" id="dataMsg"></div>
+    </div>
+    <div class="card">
+      <h2>はじめから</h2>
+      <div class="btns">
+        <button class="btn" id="sampleBtn">見本のデータを入れる</button>
+        <button class="btn danger" id="resetBtn">すべて消す</button>
+      </div>
+      <p class="hint">「見本のデータを入れる」「すべて消す」は今の内容を上書きします。必要なら先にバックアップを保存してください。</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var KEY = 'shikomi-tool-v1';
+  var state;
+
+  function uid(){ return Math.random().toString(36).slice(2,10); }
+  function sample(){
+    return {
+      extra: 0,
+      menus: [
+        {id:uid(), name:'ハンバーグ定食', count:0, items:[
+          {name:'合いびき肉', qty:150, unit:'g'},{name:'玉ねぎ', qty:50, unit:'g'},
+          {name:'パン粉', qty:10, unit:'g'},{name:'卵', qty:0.2, unit:'個'},{name:'デミグラスソース', qty:60, unit:'ml'}]},
+        {id:uid(), name:'カレーライス', count:0, items:[
+          {name:'カレーソース', qty:200, unit:'g'},{name:'玉ねぎ', qty:30, unit:'g'},{name:'ご飯', qty:250, unit:'g'}]},
+        {id:uid(), name:'オムライス', count:0, items:[
+          {name:'卵', qty:2, unit:'個'},{name:'玉ねぎ', qty:20, unit:'g'},{name:'ご飯', qty:220, unit:'g'},{name:'デミグラスソース', qty:50, unit:'ml'}]}
+      ],
+      units: {
+        'カレーソース|g': {label:'仕込み', size:250, round:'0.5'},
+        '玉ねぎ|g': {label:'個', size:200, round:'1'},
+        'ご飯|g': {label:'合', size:330, round:'1'}
+      }
+    };
+  }
+  function blank(){ return {extra:0, menus:[], units:{}}; }
+
+  function load(){
+    try{ var s = localStorage.getItem(KEY); if(s){ return normalize(JSON.parse(s)); } }catch(e){}
+    return sample();
+  }
+  function normalize(d){
+    var o = blank();
+    if(!d || typeof d !== 'object') return o;
+    o.extra = toNum(d.extra);
+    if(Array.isArray(d.menus)) o.menus = d.menus.map(function(m){
+      return {id: m.id || uid(), name: String(m.name||''), count: toNum(m.count),
+        items: Array.isArray(m.items) ? m.items.map(function(i){ return {name:String(i.name||''), qty:toNum(i.qty), unit:String(i.unit||'')}; }) : []};
+    });
+    if(d.units && typeof d.units === 'object') Object.keys(d.units).forEach(function(k){
+      var u = d.units[k]||{}; o.units[k] = {label:String(u.label||''), size:toNum(u.size), round:String(u.round||'none')};
+    });
+    return o;
+  }
+  var saveTimer;
+  function save(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }, 200);
+  }
+  function toNum(v){ var n = parseFloat(String(v==null?'':v).replace(/[０-９．]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).replace(/,/g,'')); return isFinite(n) ? n : 0; }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function keyOf(name, unit){ return name.trim() + '|' + unit.trim(); }
+  function fmt(n){
+    var r = Math.round(n*100)/100;
+    return r.toLocaleString('ja-JP', {maximumFractionDigits:2});
+  }
+  function roundBy(v, mode){
+    if(mode === '1') return Math.ceil(v - 1e-9);
+    if(mode === '0.5') return Math.ceil(v*2 - 1e-9)/2;
+    return v;
+  }
+  function bigUnit(total, unit){
+    var u = unit.trim();
+    if(total >= 1000 && (u === 'g' || u === 'ｇ')) return '（' + fmt(total/1000) + ' kg）';
+    if(total >= 1000 && (u === 'ml' || u === 'mL' || u === 'cc')) return '（' + fmt(total/1000) + ' L）';
+    return '';
+  }
+
+  // ---------- タブ ----------
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click', function(){
+      document.querySelectorAll('.tab').forEach(function(x){ x.classList.toggle('on', x===t); });
+      document.querySelectorAll('.panel').forEach(function(p){ p.classList.toggle('on', p.id === 'p-' + t.dataset.tab); });
+      if(t.dataset.tab === 'calc') renderCalc();
+      if(t.dataset.tab === 'unit') renderUnits();
+      if(t.dataset.tab === 'menu') renderMenus();
+    });
+  });
+
+  // ---------- ① 今日の仕込み ----------
+  var dateEl = document.getElementById('date');
+  var extraEl = document.getElementById('extra');
+  (function(){ var d = new Date(); dateEl.value = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); })();
+
+  function renderCalc(){
+    extraEl.value = state.extra || '';
+    var box = document.getElementById('counts');
+    if(!state.menus.length){
+      box.innerHTML = '<div class="empty" style="grid-column:1/-1">まだメニューがありません。「② メニュー登録」から追加してください。</div>';
+    } else {
+      box.innerHTML = state.menus.map(function(m, i){
+        return '<label class="cnt"><span class="nm">' + (esc(m.name) || '（名前なし）') + '</span>' +
+          '<input type="number" inputmode="decimal" min="0" step="1" data-i="' + i + '" value="' + (m.count || '') + '" placeholder="0"><span class="u">食</span></label>';
+      }).join('');
+      box.querySelectorAll('input').forEach(function(inp){
+        inp.addEventListener('input', function(){ state.menus[+inp.dataset.i].count = toNum(inp.value); save(); renderResult(); });
+        inp.addEventListener('focus', function(){ inp.select(); });
+      });
+    }
+    renderResult();
+  }
+
+  function aggregate(){
+    var mult = 1 + (state.extra||0)/100;
+    var map = {}, order = [];
+    state.menus.forEach(function(m){
+      var c = m.count || 0;
+      if(c <= 0) return;
+      m.items.forEach(function(it){
+        if(!it.name.trim()) return;
+        var k = keyOf(it.name, it.unit);
+        if(!map[k]){ map[k] = {name:it.name.trim(), unit:it.unit.trim(), total:0, from:[]}; order.push(k); }
+        var q = (it.qty||0) * c * mult;
+        map[k].total += q;
+        map[k].from.push({menu: m.name || '（名前なし）', q:q, count:c});
+      });
+    });
+    return order.map(function(k){ map[k].key = k; return map[k]; });
+  }
+
+  function renderResult(){
+    var rows = aggregate();
+    var res = document.getElementById('result');
+    var used = state.menus.filter(function(m){ return (m.count||0) > 0; });
+    var title = '仕込み表';
+    if(dateEl.value){ var p = dateEl.value.split('-'); title += '　' + (+p[1]) + '月' + (+p[2]) + '日'; }
+    document.getElementById('printTitle').textContent = title;
+    document.getElementById('printSub').textContent = used.map(function(m){ return m.name + ' ' + fmt(m.count) + '食'; }).join('／') + (state.extra ? '　（予備 +' + fmt(state.extra) + '%込み）' : '');
+    if(!rows.length){
+      res.innerHTML = '<div class="empty">食数を入れると、ここに食材ごとの合計が出ます。</div>';
+      return;
+    }
+    var html = '<div class="tblwrap"><table><thead><tr><th class="onlyprint">済</th><th>食材</th><th class="num">合計</th><th>仕込み単位</th><th>内訳</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      var u = state.units[r.key], prep = '';
+      if(u && u.label.trim() && u.size > 0){
+        var raw = r.total / u.size, rd = roundBy(raw, u.round);
+        prep = fmt(rd) + ' ' + esc(u.label);
+        if(rd !== raw) prep += ' <span class="from">(' + fmt(raw) + ')</span>';
+      }
+      html += '<tr><td class="onlyprint"><span class="chk"></span></td><td class="big">' + esc(r.name) + '</td>' +
+        '<td class="num big">' + fmt(r.total) + ' ' + esc(r.unit) + ' <span class="from">' + bigUnit(r.total, r.unit) + '</span></td>' +
+        '<td class="prep">' + prep + '</td>' +
+        '<td class="from">' + r.from.map(function(f){ return esc(f.menu) + ' ' + fmt(f.q) + esc(r.unit); }).join('<br>') + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+    if(state.extra) html += '<p class="hint">※ 予備 +' + fmt(state.extra) + '% を含んだ量です。</p>';
+    res.innerHTML = html;
+  }
+
+  extraEl.addEventListener('input', function(){ state.extra = Math.max(0, toNum(extraEl.value)); save(); renderResult(); });
+  dateEl.addEventListener('change', renderResult);
+  document.getElementById('clearCounts').addEventListener('click', function(){
+    state.menus.forEach(function(m){ m.count = 0; }); save(); renderCalc();
+  });
+  document.getElementById('printBtn').addEventListener('click', function(){ window.print(); });
+
+  // ---------- ② メニュー登録 ----------
+  function renderMenus(){
+    var box = document.getElementById('menus');
+    if(!state.menus.length){ box.innerHTML = '<div class="empty">メニューがありません。下のボタンから追加してください。</div>'; return; }
+    box.innerHTML = state.menus.map(function(m, mi){
+      var rows = m.items.map(function(it, ii){
+        return '<tr><td><input class="iname" data-m="'+mi+'" data-i="'+ii+'" data-f="name" value="'+esc(it.name)+'" placeholder="例：玉ねぎ"></td>' +
+          '<td><input class="iqty" type="number" inputmode="decimal" min="0" step="any" data-m="'+mi+'" data-i="'+ii+'" data-f="qty" value="'+(it.qty||'')+'" placeholder="0"></td>' +
+          '<td><input class="iunit" data-m="'+mi+'" data-i="'+ii+'" data-f="unit" value="'+esc(it.unit)+'" placeholder="g" list="unitlist"></td>' +
+          '<td><button class="x" title="この食材を消す" data-delitem="'+mi+'-'+ii+'">×</button></td></tr>';
+      }).join('');
+      return '<div class="menu"><div class="menuhead">' +
+        '<input class="mname" data-m="'+mi+'" value="'+esc(m.name)+'" placeholder="メニュー名（例：ハンバーグ定食）">' +
+        (mi>0 ? '<button class="btn sm" data-up="'+mi+'" title="上へ">↑</button>' : '') +
+        '<button class="btn sm" data-copy="'+mi+'">複製</button>' +
+        '<button class="btn sm danger" data-delmenu="'+mi+'">削除</button></div>' +
+        '<div class="tblwrap"><table class="ing"><thead><tr><th>食材</th><th>1食あたり</th><th>単位</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '<div class="btns" style="margin-top:6px"><button class="btn sm" data-additem="'+mi+'">＋ 食材を追加</button></div></div>';
+    }).join('') + '<datalist id="unitlist"><option value="g"><option value="ml"><option value="個"><option value="枚"><option value="本"><option value="袋"><option value="パック"><option value="kg"><option value="L"></datalist>';
+
+    box.querySelectorAll('input.mname').forEach(function(inp){
+      inp.addEventListener('input', function(){ state.menus[+inp.dataset.m].name = inp.value; save(); });
+    });
+    box.querySelectorAll('.ing input').forEach(function(inp){
+      inp.addEventListener('input', function(){
+        var it = state.menus[+inp.dataset.m].items[+inp.dataset.i];
+        it[inp.dataset.f] = inp.dataset.f === 'qty' ? toNum(inp.value) : inp.value; save();
+      });
+    });
+    box.querySelectorAll('[data-additem]').forEach(function(b){ b.addEventListener('click', function(){
+      var mi = +b.dataset.additem; state.menus[mi].items.push({name:'', qty:0, unit:'g'}); save(); renderMenus();
+      var ins = box.querySelectorAll('input.iname[data-m="'+mi+'"]'); if(ins.length) ins[ins.length-1].focus();
+    }); });
+    box.querySelectorAll('[data-delitem]').forEach(function(b){ b.addEventListener('click', function(){
+      var p = b.dataset.delitem.split('-'); state.menus[+p[0]].items.splice(+p[1],1); save(); renderMenus();
+    }); });
+    box.querySelectorAll('[data-delmenu]').forEach(function(b){ b.addEventListener('click', function(){
+      var m = state.menus[+b.dataset.delmenu];
+      if(confirm('「' + (m.name||'名前なし') + '」を削除しますか？')){ state.menus.splice(+b.dataset.delmenu,1); save(); renderMenus(); }
+    }); });
+    box.querySelectorAll('[data-copy]').forEach(function(b){ b.addEventListener('click', function(){
+      var mi = +b.dataset.copy, m = JSON.parse(JSON.stringify(state.menus[mi]));
+      m.id = uid(); m.name = m.name + '（コピー）'; m.count = 0; state.menus.splice(mi+1, 0, m); save(); renderMenus();
+    }); });
+    box.querySelectorAll('[data-up]').forEach(function(b){ b.addEventListener('click', function(){
+      var mi = +b.dataset.up, t = state.menus[mi]; state.menus[mi] = state.menus[mi-1]; state.menus[mi-1] = t; save(); renderMenus();
+    }); });
+  }
+  document.getElementById('addMenu').addEventListener('click', function(){
+    state.menus.push({id:uid(), name:'', count:0, items:[{name:'', qty:0, unit:'g'}]}); save(); renderMenus();
+    var ins = document.querySelectorAll('#menus input.mname'); if(ins.length) ins[ins.length-1].focus();
+  });
+
+  // ---------- ③ 仕込み単位 ----------
+  function allIngredients(){
+    var seen = {}, list = [];
+    state.menus.forEach(function(m){ m.items.forEach(function(it){
+      if(!it.name.trim()) return; var k = keyOf(it.name, it.unit);
+      if(!seen[k]){ seen[k] = 1; list.push({key:k, name:it.name.trim(), unit:it.unit.trim()}); }
+    }); });
+    return list;
+  }
+  function renderUnits(){
+    var tb = document.getElementById('units'), list = allIngredients();
+    if(!list.length){ tb.innerHTML = '<tr><td colspan="4"><div class="empty">先に「② メニュー登録」で食材を登録してください。</div></td></tr>'; return; }
+    tb.innerHTML = list.map(function(x){
+      var u = state.units[x.key] || {label:'', size:0, round:'none'};
+      return '<tr><td><b>' + esc(x.name) + '</b> <span class="from">（' + (esc(x.unit)||'単位なし') + '）</span></td>' +
+        '<td><input data-k="'+esc(x.key)+'" data-f="label" value="'+esc(u.label)+'" placeholder="例：仕込み・個・袋"></td>' +
+        '<td class="num"><input class="n" type="number" inputmode="decimal" min="0" step="any" data-k="'+esc(x.key)+'" data-f="size" value="'+(u.size||'')+'" placeholder="0"> ' + esc(x.unit) + '</td>' +
+        '<td><select data-k="'+esc(x.key)+'" data-f="round">' +
+          '<option value="none"'+(u.round==='none'?' selected':'')+'>そのまま</option>' +
+          '<option value="0.5"'+(u.round==='0.5'?' selected':'')+'>0.5単位で切り上げ</option>' +
+          '<option value="1"'+(u.round==='1'?' selected':'')+'>1単位で切り上げ</option></select></td></tr>';
+    }).join('');
+    tb.querySelectorAll('input,select').forEach(function(el){
+      el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', function(){
+        var k = el.dataset.k; if(!state.units[k]) state.units[k] = {label:'', size:0, round:'none'};
+        state.units[k][el.dataset.f] = el.dataset.f === 'size' ? toNum(el.value) : el.value; save();
+      });
+    });
+  }
+
+  // ---------- 保存・読み込み ----------
+  function msg(t){ var m = document.getElementById('dataMsg'); m.textContent = t; m.style.display = 'block'; }
+  document.getElementById('exportBtn').addEventListener('click', function(){
+    var d = new Date(), name = '仕込みデータ_' + d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0') + '.json';
+    var blob = new Blob([JSON.stringify({app:'shikomi', version:1, data:state}, null, 1)], {type:'application/json'});
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    msg('「' + name + '」を保存しました。');
+  });
+  document.getElementById('importFile').addEventListener('change', function(e){
+    var f = e.target.files[0]; if(!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try{
+        var j = JSON.parse(r.result), d = j && j.data ? j.data : j;
+        if(!d || !Array.isArray(d.menus)) throw new Error();
+        if(!confirm('今の内容を、バックアップの内容に置きかえますか？')) return;
+        state = normalize(d); save(); renderAll(); msg('読み込みました（メニュー ' + state.menus.length + ' 件）。');
+      }catch(err){ alert('このファイルは読み込めませんでした。このツールで保存したバックアップファイルを選んでください。'); }
+      e.target.value = '';
+    };
+    r.readAsText(f);
+  });
+  document.getElementById('sampleBtn').addEventListener('click', function(){
+    if(confirm('今の内容を消して、見本のデータを入れますか？')){ state = sample(); save(); renderAll(); msg('見本のデータを入れました。'); }
+  });
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    if(confirm('メニュー・食数・仕込み単位をすべて消します。よろしいですか？')){ state = blank(); save(); renderAll(); msg('すべて消しました。'); }
+  });
+
+  function renderAll(){ renderCalc(); renderMenus(); renderUnits(); }
+  state = load();
+  renderAll();
+})();
+</script>
+</body>
+</html>
