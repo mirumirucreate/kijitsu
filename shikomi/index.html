@@ -8,14 +8,15 @@
 :root{--bg:#f6f5f1;--card:#fff;--ink:#1f2a2e;--sub:#66727a;--line:#e3e1da;--accent:#1d6b5f;--accent-soft:#e4f0ec;--red:#c0392b;--red-soft:#fbeceb;--yellow:#9a6a00;--yellow-soft:#fdf3d8}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;line-height:1.6;font-size:15px}
-.wrap{max-width:980px;margin:0 auto;padding:20px 16px 56px}
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 56px}
 h1{font-size:20px;margin:4px 0 4px;letter-spacing:.02em}
 h2{font-size:16px;margin:0 0 10px}
 h3{font-size:15px;margin:0}
 .lead{color:var(--sub);font-size:13px;margin:0 0 16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
-input,select{font-size:15px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-family:inherit;max-width:100%}
-input:focus,select:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+input,select,textarea{font-size:15px;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-family:inherit;max-width:100%}
+textarea{width:100%;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
 .hint{font-size:12px;color:var(--sub);margin:6px 0 0}
 .btn{border:1px solid var(--accent);background:#fff;color:var(--accent);padding:7px 14px;border-radius:9px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit}
 .btn.main{background:var(--accent);color:#fff}
@@ -25,7 +26,7 @@ input:focus,select:focus{outline:2px solid var(--accent-soft);border-color:var(-
 .x{border:0;background:none;color:var(--sub);cursor:pointer;font-size:18px;padding:2px 6px;line-height:1}
 .x:hover{color:var(--red)}
 .tabs{display:flex;gap:6px;margin:0 0 12px;flex-wrap:wrap}
-.tab{border:1px solid var(--line);background:#fff;color:var(--sub);padding:9px 16px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.tab{border:1px solid var(--line);background:#fff;color:var(--sub);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
 .tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .panel{display:none}.panel.on{display:block}
 .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -40,9 +41,10 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .ing input.iqty{width:84px;text-align:right}
 .ing input.iunit{width:64px}
 .ing td{padding:4px}
-.unit input{width:100%}
-.unit input.n{width:84px;text-align:right}
-.unit select{width:100%}
+.menu textarea{font-size:14px;margin-top:6px}
+.unit input{width:100%;min-width:80px}
+.unit input.n{width:76px;min-width:0;text-align:right}
+.unit select{width:100%;min-width:120px}
 .unit td{padding:4px}
 .counts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
 .cnt{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
@@ -51,47 +53,81 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .cnt .u{font-size:13px;color:var(--sub)}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
 .row label{font-size:13px;font-weight:600;color:var(--sub);display:block;margin-bottom:4px}
-.big{font-size:17px;font-weight:700}
-.prep{font-weight:700;color:var(--accent);white-space:nowrap}
+.wd{display:inline-block;font-weight:700;color:var(--accent);margin-left:6px}
+.weekbox{background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin:0 0 12px}
+.weekbox .btns{margin-top:6px}
+.big{font-size:16px;font-weight:700}
+.prep{font-weight:700;color:var(--accent);white-space:nowrap;font-size:13px}
 .from{font-size:12px;color:var(--sub)}
+.short{color:var(--red);font-weight:700}
+.enough{color:var(--accent);font-weight:700}
+.stock{width:84px;text-align:right}
+#result table{min-width:600px}
+#result td:nth-child(2){min-width:170px}
+@media screen and (max-width:600px){
+  #result table{min-width:0}
+  #result thead{display:none}
+  #result tr[data-k]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 6px;padding:10px 0;border-bottom:1px solid var(--line)}
+  #result tr[data-k] td{border:0;padding:0;text-align:left;white-space:normal}
+  #result tr[data-k] td:nth-child(2){grid-column:1/-1;min-width:0}
+  #result tr[data-k] td.num::before{content:attr(data-l);display:block;font-size:11px;color:var(--sub);font-weight:600}
+  #result tr.grp{display:block}#result tr.grp td{display:block}
+  #result .stock{width:100%}
+}
+tr.grp td{background:#faf9f6;font-weight:700;font-size:13px;color:var(--ink);padding-top:10px}
 .empty{color:var(--sub);font-size:14px;padding:14px;text-align:center;border:1px dashed var(--line);border-radius:10px}
-.note{background:var(--yellow-soft);color:var(--yellow);border-radius:10px;padding:8px 12px;font-size:13px;margin-top:10px}
 .ok{background:var(--accent-soft);color:var(--accent);border-radius:10px;padding:8px 12px;font-size:13px;margin-top:10px;display:none}
+.memos{margin-top:14px}
+.memos h3{margin-bottom:6px}
+.memo{border-left:3px solid var(--accent);padding:4px 10px;margin:6px 0;white-space:pre-wrap;font-size:14px}
+.memo b{display:block}
+.week td input{width:58px;text-align:right;padding:6px}
+.week td{padding:4px}
+.week th.nm,.week td.nm{min-width:130px;font-weight:600}
+.week tr.memorow textarea{font-size:13px;min-width:0;padding:5px 7px}
+.help ol{padding-left:1.4em;margin:6px 0}
+.help li{margin:4px 0}
 .printhead{display:none}
-.chk{width:22px;height:22px;border:1.5px solid var(--sub);border-radius:4px;display:inline-block}
+.chk{width:20px;height:20px;border:1.5px solid var(--sub);border-radius:4px;display:inline-block}
 .onlyprint{display:none}
+.stockval{display:none}
 @media print{
-  body{background:#fff;font-size:12pt}
+  body{background:#fff;font-size:11pt}
   .wrap{max-width:none;padding:0}
   .noprint,.tabs,h1,.lead,.panel:not(#p-calc){display:none!important}
   #p-calc{display:block!important}
   .card{border:0;padding:0;margin:0}
-  .printhead{display:block;margin-bottom:8px}
-  .printhead h2{font-size:16pt;margin:0}
+  .printhead{display:block;margin-bottom:6px}
+  .printhead h2{font-size:15pt;margin:0}
   th{background:#eee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  th,td{padding:5px 6px;border-bottom:1px solid #999}
+  tr.grp td{background:#f3f3f3!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  th,td{padding:4px 6px;border-bottom:1px solid #999}
   .onlyprint{display:table-cell}
+  .stock{display:none}.stockval{display:inline}
   tr{page-break-inside:avoid}
+  .memo{page-break-inside:avoid}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>仕込み量 計算ツール</h1>
-  <p class="lead">メニューごとの食数を入れるだけで、食材ごとの必要量を合計します。同じ食材を使うメニューが複数あっても自動で足し算。仕込み表はそのまま印刷できます。登録不要・この画面だけで動きます。</p>
+  <p class="lead">メニューごとの食数を入れるだけで、その日に仕込む食材の量を合計します。同じ食材を使うメニューが複数あっても自動で足し算。曜日ごとの「いつもの数」や仕込みメモも残せて、仕込み表はそのまま印刷できます。登録不要・この画面だけで動きます。</p>
 
   <div class="card noprint" id="incoming" style="display:none;border-color:var(--accent);background:var(--accent-soft)">
     <h2 style="margin:0 0 4px">メニューが届きました</h2>
     <p id="incomingText" style="margin:0;font-size:14px"></p>
-    <p class="hint" style="margin:4px 0 0">読み込むと、この端末のメニューと仕込み単位が、届いた内容に置きかわります。</p>
+    <p class="hint" style="margin:4px 0 0">読み込むと、この端末のメニュー・食材の設定・曜日ごとの設定が、届いた内容に置きかわります。</p>
     <div class="btns"><button class="btn main" id="incomingYes">読み込む</button><button class="btn" id="incomingNo">やめる</button></div>
   </div>
 
   <div class="tabs noprint">
     <button class="tab on" data-tab="calc">① 今日の仕込み</button>
     <button class="tab" data-tab="menu">② メニュー登録</button>
-    <button class="tab" data-tab="unit">③ 仕込み単位</button>
+    <button class="tab" data-tab="unit">③ 食材の設定</button>
+    <button class="tab" data-tab="week">④ 曜日ごと</button>
     <button class="tab" data-tab="data">保存・ほかの端末へ</button>
+    <button class="tab" data-tab="help">使い方</button>
   </div>
 
   <!-- ① 今日の仕込み -->
@@ -99,9 +135,18 @@ td.num,th.num{text-align:right;white-space:nowrap}
     <div class="card noprint">
       <h2>食数を入力</h2>
       <div class="row" style="margin-bottom:12px">
-        <div><label for="date">日付</label><input type="date" id="date"></div>
+        <div><label for="date">日付<span class="wd" id="wdLabel"></span></label><input type="date" id="date"></div>
         <div><label for="extra">予備（多めに）</label><input type="number" id="extra" min="0" step="1" style="width:80px;text-align:right"> %</div>
         <div><button class="btn sm" id="clearCounts">食数をすべて0にする</button></div>
+      </div>
+      <div class="weekbox">
+        <div style="font-size:14px"><b id="wdName">曜日</b>の設定</div>
+        <div class="btns">
+          <button class="btn sm main" id="fillWeek">いつもの数を入れる</button>
+          <button class="btn sm" id="saveWeek">今の数を「いつもの数」にする</button>
+        </div>
+        <label class="hint" for="weekMemo" style="display:block;margin-top:8px">この曜日のメモ（毎週表示されます。例：業者の納品日・ソースを多めに）</label>
+        <textarea id="weekMemo" rows="2" style="font-size:14px;margin-top:4px"></textarea>
       </div>
       <div class="counts" id="counts"></div>
       <p class="hint">予備は、ロスや追加注文に備えて全体を多めにする割合です（例：10%なら1.1倍）。</p>
@@ -111,9 +156,14 @@ td.num,th.num{text-align:right;white-space:nowrap}
       <div class="printhead"><h2 id="printTitle">仕込み表</h2><div id="printSub" class="from"></div></div>
       <div class="noprint" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px">
         <h2 style="margin:0">仕込み表（食材ごとの合計）</h2>
-        <button class="btn main" id="printBtn">🖨 印刷する</button>
+        <button class="btn main" id="printBtn">印刷する</button>
+      </div>
+      <div class="noprint row" style="margin-bottom:8px;gap:16px">
+        <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin:0;color:var(--ink);font-weight:400"><input type="checkbox" id="groupSup" style="width:18px;height:18px;accent-color:var(--accent)"> 仕入れ先ごとにまとめる</label>
+        <button class="btn sm" id="clearStock">「今ある量」を空にする</button>
       </div>
       <div id="result"></div>
+      <div id="memos" class="memos"></div>
     </div>
   </section>
 
@@ -121,50 +171,66 @@ td.num,th.num{text-align:right;white-space:nowrap}
   <section class="panel" id="p-menu">
     <div class="card">
       <h2>メニューと1食分の分量</h2>
-      <p class="hint" style="margin:0 0 10px">メニューごとに、使う食材と<b>1食あたりの量</b>を登録します。食材名と単位が同じものは、仕込み表で1行にまとめて合計されます（「玉ねぎ」と「たまねぎ」は別の食材になるので、書き方をそろえてください）。</p>
+      <p class="hint" style="margin:0 0 10px">メニューごとに、使う食材と<b>1食あたりの量</b>を登録します。食材名と単位が同じものは、仕込み表で1行にまとめて合計されます。入力中に、登録済みの食材名が候補に出ます（「玉ねぎ」と「たまねぎ」は別の食材になるので、候補から選ぶと確実です）。</p>
       <div id="menus"></div>
       <div class="btns">
         <button class="btn main" id="addMenu">＋ メニューを追加</button>
       </div>
+      <datalist id="namelist"></datalist>
+      <datalist id="unitlist"><option value="g"><option value="ml"><option value="個"><option value="枚"><option value="本"><option value="袋"><option value="パック"><option value="kg"><option value="L"></datalist>
     </div>
   </section>
 
-  <!-- ③ 仕込み単位 -->
+  <!-- ③ 食材の設定 -->
   <section class="panel" id="p-unit">
     <div class="card">
-      <h2>仕込み単位（なくても使えます）</h2>
-      <p class="hint" style="margin:0 0 10px">お店で使う単位に直したい食材だけ設定します。例：「カレーソース」を<b>1仕込み＝250g</b>にすると、750gは「3仕込み」と表示。「玉ねぎ」を<b>1個＝200g</b>にすると、900gは「4.5個」→ 切り上げ設定で「5個」。</p>
+      <h2>食材の設定（必要なものだけでOK）</h2>
+      <p class="hint" style="margin:0 0 10px">
+        <b>呼び方・1つあたりの量</b>：お店の単位に直します。例：玉ねぎを「個・200g」にすると、900gは「4.5個」（切り上げなら5個）。<br>
+        <b>歩留まり</b>：皮や骨を取ったあとに使える割合。例：90%にすると、正味900g使うときに1,000g用意する計算になります。空なら100%。<br>
+        <b>仕入れ先</b>：入れておくと、仕込み表を仕入れ先ごとにまとめて、発注メモとして使えます。
+      </p>
       <div class="tblwrap">
         <table class="unit">
-          <thead><tr><th>食材（単位）</th><th>呼び方</th><th class="num">1つあたりの量</th><th>端数</th></tr></thead>
+          <thead><tr><th>食材（単位）</th><th>呼び方</th><th class="num">1つあたり</th><th>端数</th><th class="num">歩留まり</th><th>仕入れ先</th></tr></thead>
           <tbody id="units"></tbody>
         </table>
       </div>
-      <p class="hint">食材はメニュー登録から自動で並びます。呼び方を空にすると換算しません。</p>
+      <datalist id="suplist"></datalist>
+      <p class="hint">食材はメニュー登録から自動で並びます。</p>
     </div>
   </section>
 
-  <!-- 保存・読み込み -->
+  <!-- ④ 曜日ごと -->
+  <section class="panel" id="p-week">
+    <div class="card">
+      <h2>曜日ごとの「いつもの数」とメモ</h2>
+      <p class="hint" style="margin:0 0 10px">曜日ごとのふだんの食数を入れておくと、「① 今日の仕込み」で日付を選んだときに、その曜日の数が入ります（食数がすべて0のとき）。ボタンで入れ直すこともできます。メモは毎週その曜日に表示・印刷されます。</p>
+      <div id="weekBox"></div>
+    </div>
+  </section>
+
+  <!-- 保存・ほかの端末へ -->
   <section class="panel" id="p-data">
     <div class="card">
       <h2>ほかの端末に移す（タブレット・別のパソコン）</h2>
-      <p class="hint" style="margin:0 0 6px">メニューと仕込み単位を、ほかの端末にそのまま写せます。メニューを直したときだけ、もう一度移してください（毎日の食数は移しません）。</p>
+      <p class="hint" style="margin:0 0 6px">メニュー・食材の設定・曜日ごとの設定を、ほかの端末にそのまま写せます。メニューを直したときだけ、もう一度移してください（毎日の食数と「今ある量」は移しません）。</p>
       <div class="btns"><button class="btn main" id="moveBtn">移すためのコードを出す</button></div>
       <div id="moveOut" style="display:none;margin-top:12px">
         <div id="qrBox" style="text-align:center"></div>
         <p class="hint" id="qrHint" style="text-align:center"></p>
         <label class="hint" for="moveCode" style="display:block;margin-top:10px">または、このコードをLINEやメールで送り、受け取った端末の「コードを貼り付けて読み込む」に貼り付けます。</label>
-        <textarea id="moveCode" readonly rows="3" style="width:100%;font-size:13px;padding:8px;border:1px solid var(--line);border-radius:9px;font-family:monospace;word-break:break-all"></textarea>
+        <textarea id="moveCode" readonly rows="3" style="font-size:13px;font-family:monospace;word-break:break-all"></textarea>
         <div class="btns"><button class="btn sm" id="copyCode">コードをコピー</button></div>
       </div>
       <h3 style="margin:18px 0 6px">コードを貼り付けて読み込む</h3>
-      <textarea id="pasteCode" rows="3" placeholder="ここに受け取ったコードを貼り付け" style="width:100%;font-size:13px;padding:8px;border:1px solid var(--line);border-radius:9px;font-family:monospace;word-break:break-all"></textarea>
+      <textarea id="pasteCode" rows="3" placeholder="ここに受け取ったコードを貼り付け" style="font-size:13px;font-family:monospace;word-break:break-all"></textarea>
       <div class="btns"><button class="btn" id="pasteBtn">読み込む</button></div>
       <div class="ok" id="moveMsg"></div>
     </div>
     <div class="card">
-      <h2>データの保存</h2>
-      <p class="hint" style="margin:0 0 6px">入力した内容は、このブラウザに自動で保存されます。ただし、ブラウザの履歴削除や別のパソコン・スマホでは消える（見えない）ため、<b>ときどき「バックアップを保存」</b>してください。</p>
+      <h2>バックアップ</h2>
+      <p class="hint" style="margin:0 0 6px">入力した内容は、このブラウザに自動で保存されます。ただし、ブラウザの履歴削除などで消えることがあるため、<b>ときどき「バックアップを保存」</b>してください。</p>
       <div class="btns">
         <button class="btn main" id="exportBtn">バックアップを保存（ファイル）</button>
         <label class="btn" for="importFile" style="display:inline-block">バックアップを読み込む</label>
@@ -178,7 +244,37 @@ td.num,th.num{text-align:right;white-space:nowrap}
         <button class="btn" id="sampleBtn">見本のデータを入れる</button>
         <button class="btn danger" id="resetBtn">すべて消す</button>
       </div>
-      <p class="hint">「見本のデータを入れる」「すべて消す」は今の内容を上書きします。必要なら先にバックアップを保存してください。</p>
+      <p class="hint">どちらも今の内容を上書きします。必要なら先にバックアップを保存してください。</p>
+    </div>
+  </section>
+
+  <!-- 使い方 -->
+  <section class="panel help" id="p-help">
+    <div class="card">
+      <h2>はじめにやること（1回だけ）</h2>
+      <ol>
+        <li>「保存・ほかの端末へ」→「すべて消す」で見本を消します（見本のまま試してもOK）。</li>
+        <li>「② メニュー登録」で、メニューごとに食材と<b>1食分の量</b>を入れます。</li>
+        <li>必要なら「③ 食材の設定」で、お店の単位（個・袋など）、歩留まり、仕入れ先を入れます。</li>
+        <li>必要なら「④ 曜日ごと」で、曜日ごとのふだんの食数とメモを入れます。</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>毎日の使い方</h2>
+      <ol>
+        <li>「① 今日の仕込み」で日付を選び、メニューごとの食数を入れます（曜日の「いつもの数」から直すだけでもOK）。</li>
+        <li>仕込み表に、食材ごとの必要量が出ます。冷蔵庫にある量を「今ある量」に入れると、<b>足りない分</b>が出ます。</li>
+        <li>「印刷する」で、チェック欄つきの仕込み表を印刷できます。仕込みメモも一緒に印刷されます。</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>知っておいてほしいこと</h2>
+      <ol>
+        <li>データはこの端末のこのブラウザの中にだけ保存されます。インターネットには送られません。</li>
+        <li>ブラウザの履歴やデータを消すと、入力内容も消えます。ときどき「バックアップを保存」してください。</li>
+        <li>タブレットなどほかの端末で使うときは「保存・ほかの端末へ」で移せます。</li>
+        <li>計算結果は目安です。実際の仕込み量は、お店の状況に合わせて調整してください。</li>
+      </ol>
     </div>
   </section>
 </div>
@@ -2481,50 +2577,62 @@ var qrcode = function() {
 }(function () {
     return qrcode;
 }));
-
 </script>
 <script>
 (function(){
   var KEY = 'shikomi-tool-v1';
+  var WD = ['日','月','火','水','木','金','土'];
+  var WD_ORDER = [1,2,3,4,5,6,0];
   var state;
 
   function uid(){ return Math.random().toString(36).slice(2,10); }
+  function emptyWeek(){ var w = {}; for(var i=0;i<7;i++) w[i] = {counts:{}, memo:''}; return w; }
   function sample(){
+    var ids = [uid(), uid(), uid()];
+    var w = emptyWeek();
+    var base = {1:[8,5,3],2:[8,5,3],3:[10,6,4],4:[10,6,4],5:[14,8,6],6:[18,10,8],0:[16,10,8]};
+    Object.keys(base).forEach(function(d){ ids.forEach(function(id,i){ w[d].counts[id] = base[d][i]; }); });
+    w[2].memo = '八百屋さん納品日（玉ねぎ・野菜をここで補充）';
+    w[5].memo = '週末に向けてデミグラスソースを多めに仕込む';
     return {
-      extra: 0,
+      extra: 0, groupSup: false, stock: {},
       menus: [
-        {id:uid(), name:'ハンバーグ定食', count:0, items:[
+        {id:ids[0], name:'ハンバーグ定食', count:0, memo:'玉ねぎはみじん切り→あめ色まで炒めて冷ます。\nタネは1個170gで成形。', items:[
           {name:'合いびき肉', qty:150, unit:'g'},{name:'玉ねぎ', qty:50, unit:'g'},
           {name:'パン粉', qty:10, unit:'g'},{name:'卵', qty:0.2, unit:'個'},{name:'デミグラスソース', qty:60, unit:'ml'}]},
-        {id:uid(), name:'カレーライス', count:0, items:[
+        {id:ids[1], name:'カレーライス', count:0, memo:'', items:[
           {name:'カレーソース', qty:200, unit:'g'},{name:'玉ねぎ', qty:30, unit:'g'},{name:'ご飯', qty:250, unit:'g'}]},
-        {id:uid(), name:'オムライス', count:0, items:[
+        {id:ids[2], name:'オムライス', count:0, memo:'', items:[
           {name:'卵', qty:2, unit:'個'},{name:'玉ねぎ', qty:20, unit:'g'},{name:'ご飯', qty:220, unit:'g'},{name:'デミグラスソース', qty:50, unit:'ml'}]}
       ],
       units: {
-        'カレーソース|g': {label:'仕込み', size:250, round:'0.5'},
-        '玉ねぎ|g': {label:'個', size:200, round:'1'},
-        'ご飯|g': {label:'合', size:330, round:'1'}
-      }
+        'カレーソース|g': {label:'仕込み', size:250, round:'0.5', yld:0, sup:''},
+        '玉ねぎ|g': {label:'個', size:200, round:'1', yld:90, sup:'八百屋'},
+        'ご飯|g': {label:'合', size:330, round:'1', yld:0, sup:''},
+        '合いびき肉|g': {label:'', size:0, round:'none', yld:0, sup:'精肉店'},
+        '卵|個': {label:'', size:0, round:'none', yld:0, sup:'八百屋'}
+      },
+      week: w
     };
   }
-  function blank(){ return {extra:0, menus:[], units:{}}; }
+  function blank(){ return {extra:0, groupSup:false, stock:{}, menus:[], units:{}, week:emptyWeek()}; }
 
   function load(){
     try{ var s = localStorage.getItem(KEY); if(s){ return normalize(JSON.parse(s)); } }catch(e){}
     return sample();
   }
+  function normUnit(u){ u = u||{}; return {label:String(u.label||''), size:toNum(u.size), round:String(u.round||'none'), yld:toNum(u.yld), sup:String(u.sup||'')}; }
   function normalize(d){
     var o = blank();
     if(!d || typeof d !== 'object') return o;
-    o.extra = toNum(d.extra);
+    o.extra = toNum(d.extra); o.groupSup = !!d.groupSup;
     if(Array.isArray(d.menus)) o.menus = d.menus.map(function(m){
-      return {id: m.id || uid(), name: String(m.name||''), count: toNum(m.count),
+      return {id: m.id || uid(), name: String(m.name||''), count: toNum(m.count), memo: String(m.memo||''),
         items: Array.isArray(m.items) ? m.items.map(function(i){ return {name:String(i.name||''), qty:toNum(i.qty), unit:String(i.unit||'')}; }) : []};
     });
-    if(d.units && typeof d.units === 'object') Object.keys(d.units).forEach(function(k){
-      var u = d.units[k]||{}; o.units[k] = {label:String(u.label||''), size:toNum(u.size), round:String(u.round||'none')};
-    });
+    if(d.units && typeof d.units === 'object') Object.keys(d.units).forEach(function(k){ o.units[k] = normUnit(d.units[k]); });
+    if(d.stock && typeof d.stock === 'object') Object.keys(d.stock).forEach(function(k){ if(d.stock[k] !== '' && d.stock[k] != null) o.stock[k] = toNum(d.stock[k]); });
+    if(d.week && typeof d.week === 'object') for(var i=0;i<7;i++){ var w = d.week[i]; if(w){ o.week[i].memo = String(w.memo||''); Object.keys(w.counts||{}).forEach(function(id){ o.week[i].counts[id] = toNum(w.counts[id]); }); } }
     return o;
   }
   var saveTimer;
@@ -2534,11 +2642,8 @@ var qrcode = function() {
   }
   function toNum(v){ var n = parseFloat(String(v==null?'':v).replace(/[０-９．]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).replace(/,/g,'')); return isFinite(n) ? n : 0; }
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-  function keyOf(name, unit){ return name.trim() + '|' + unit.trim(); }
-  function fmt(n){
-    var r = Math.round(n*100)/100;
-    return r.toLocaleString('ja-JP', {maximumFractionDigits:2});
-  }
+  function keyOf(name, unit){ return String(name).trim() + '|' + String(unit).trim(); }
+  function fmt(n){ return (Math.round(n*100)/100).toLocaleString('ja-JP', {maximumFractionDigits:2}); }
   function roundBy(v, mode){
     if(mode === '1') return Math.ceil(v - 1e-9);
     if(mode === '0.5') return Math.ceil(v*2 - 1e-9)/2;
@@ -2546,9 +2651,16 @@ var qrcode = function() {
   }
   function bigUnit(total, unit){
     var u = unit.trim();
-    if(total >= 1000 && (u === 'g' || u === 'ｇ')) return '（' + fmt(total/1000) + ' kg）';
-    if(total >= 1000 && (u === 'ml' || u === 'mL' || u === 'cc')) return '（' + fmt(total/1000) + ' L）';
+    if(total >= 1000 && (u === 'g' || u === 'ｇ')) return '（' + fmt(total/1000) + 'kg）';
+    if(total >= 1000 && (u === 'ml' || u === 'mL' || u === 'cc')) return '（' + fmt(total/1000) + 'L）';
     return '';
+  }
+  function unitOf(k){ return state.units[k] || normUnit(); }
+  function convert(k, amount){
+    var u = unitOf(k);
+    if(!(u.label.trim() && u.size > 0)) return '';
+    var raw = amount / u.size, rd = roundBy(raw, u.round);
+    return fmt(rd) + ' ' + esc(u.label) + (rd !== raw ? ' <span class="from">(' + fmt(raw) + ')</span>' : '');
   }
 
   // ---------- タブ ----------
@@ -2556,19 +2668,37 @@ var qrcode = function() {
     t.addEventListener('click', function(){
       document.querySelectorAll('.tab').forEach(function(x){ x.classList.toggle('on', x===t); });
       document.querySelectorAll('.panel').forEach(function(p){ p.classList.toggle('on', p.id === 'p-' + t.dataset.tab); });
-      if(t.dataset.tab === 'calc') renderCalc();
-      if(t.dataset.tab === 'unit') renderUnits();
-      if(t.dataset.tab === 'menu') renderMenus();
+      var tab = t.dataset.tab;
+      if(tab === 'calc') renderCalc();
+      if(tab === 'unit') renderUnits();
+      if(tab === 'menu') renderMenus();
+      if(tab === 'week') renderWeek();
     });
   });
 
   // ---------- ① 今日の仕込み ----------
   var dateEl = document.getElementById('date');
   var extraEl = document.getElementById('extra');
-  (function(){ var d = new Date(); dateEl.value = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); })();
+  function todayStr(){ var d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  dateEl.value = todayStr();
+  function curWd(){
+    var p = (dateEl.value || todayStr()).split('-');
+    return new Date(+p[0], +p[1]-1, +p[2]).getDay();
+  }
+  function allZero(){ return state.menus.every(function(m){ return !(m.count > 0); }); }
+  function fillFromWeek(){
+    var w = state.week[curWd()];
+    state.menus.forEach(function(m){ m.count = toNum(w.counts[m.id]); });
+    save();
+  }
 
   function renderCalc(){
     extraEl.value = state.extra || '';
+    document.getElementById('groupSup').checked = !!state.groupSup;
+    var wd = curWd();
+    document.getElementById('wdLabel').textContent = '（' + WD[wd] + '）';
+    document.getElementById('wdName').textContent = WD[wd] + '曜日';
+    document.getElementById('weekMemo').value = state.week[wd].memo;
     var box = document.getElementById('counts');
     if(!state.menus.length){
       box.innerHTML = '<div class="empty" style="grid-column:1/-1">まだメニューがありません。「② メニュー登録」から追加してください。</div>';
@@ -2594,13 +2724,31 @@ var qrcode = function() {
       m.items.forEach(function(it){
         if(!it.name.trim()) return;
         var k = keyOf(it.name, it.unit);
-        if(!map[k]){ map[k] = {name:it.name.trim(), unit:it.unit.trim(), total:0, from:[]}; order.push(k); }
-        var q = (it.qty||0) * c * mult;
+        var u = unitOf(k), y = (u.yld > 0 && u.yld <= 100) ? u.yld/100 : 1;
+        if(!map[k]){ map[k] = {key:k, name:it.name.trim(), unit:it.unit.trim(), total:0, from:[], sup:u.sup.trim(), yld:y}; order.push(k); }
+        var q = (it.qty||0) * c * mult / y;
         map[k].total += q;
-        map[k].from.push({menu: m.name || '（名前なし）', q:q, count:c});
+        map[k].from.push({menu: m.name || '（名前なし）', q:q});
       });
     });
-    return order.map(function(k){ map[k].key = k; return map[k]; });
+    var rows = order.map(function(k){ return map[k]; });
+    if(state.groupSup){
+      var sups = [];
+      rows.forEach(function(r){ if(r.sup && sups.indexOf(r.sup) < 0) sups.push(r.sup); });
+      rows.sort(function(a,b){
+        var ia = a.sup ? sups.indexOf(a.sup) : 1e9, ib = b.sup ? sups.indexOf(b.sup) : 1e9;
+        return ia - ib;
+      });
+    }
+    return rows;
+  }
+  function shortCell(r){
+    var s = state.stock[r.key];
+    if(s == null) return '';
+    var need = r.total - s;
+    if(need <= 1e-9) return '<span class="enough">足りています</span>';
+    var conv = convert(r.key, need);
+    return '<span class="short">' + fmt(need) + ' ' + esc(r.unit) + '</span>' + (conv ? '<br><span class="prep">' + conv + '</span>' : '');
   }
 
   function renderResult(){
@@ -2608,45 +2756,98 @@ var qrcode = function() {
     var res = document.getElementById('result');
     var used = state.menus.filter(function(m){ return (m.count||0) > 0; });
     var title = '仕込み表';
-    if(dateEl.value){ var p = dateEl.value.split('-'); title += '　' + (+p[1]) + '月' + (+p[2]) + '日'; }
+    if(dateEl.value){ var p = dateEl.value.split('-'); title += '　' + (+p[1]) + '月' + (+p[2]) + '日（' + WD[curWd()] + '）'; }
     document.getElementById('printTitle').textContent = title;
     document.getElementById('printSub').textContent = used.map(function(m){ return m.name + ' ' + fmt(m.count) + '食'; }).join('／') + (state.extra ? '　（予備 +' + fmt(state.extra) + '%込み）' : '');
+    renderMemos(used);
     if(!rows.length){
       res.innerHTML = '<div class="empty">食数を入れると、ここに食材ごとの合計が出ます。</div>';
       return;
     }
-    var html = '<div class="tblwrap"><table><thead><tr><th class="onlyprint">済</th><th>食材</th><th class="num">合計</th><th>仕込み単位</th><th>内訳</th></tr></thead><tbody>';
+    var html = '<div class="tblwrap"><table><thead><tr><th class="onlyprint">済</th><th>食材</th><th class="num">必要な量</th><th class="num">今ある量</th><th class="num">足りない分</th></tr></thead><tbody>';
+    var lastSup = null;
     rows.forEach(function(r){
-      var u = state.units[r.key], prep = '';
-      if(u && u.label.trim() && u.size > 0){
-        var raw = r.total / u.size, rd = roundBy(raw, u.round);
-        prep = fmt(rd) + ' ' + esc(u.label);
-        if(rd !== raw) prep += ' <span class="from">(' + fmt(raw) + ')</span>';
+      if(state.groupSup && r.sup !== lastSup){
+        html += '<tr class="grp"><td class="onlyprint"></td><td colspan="4">' + (r.sup ? esc(r.sup) : '仕入れ先なし') + '</td></tr>';
+        lastSup = r.sup;
       }
-      html += '<tr><td class="onlyprint"><span class="chk"></span></td><td class="big">' + esc(r.name) + '</td>' +
-        '<td class="num big">' + fmt(r.total) + ' ' + esc(r.unit) + ' <span class="from">' + bigUnit(r.total, r.unit) + '</span></td>' +
-        '<td class="prep">' + prep + '</td>' +
-        '<td class="from">' + r.from.map(function(f){ return esc(f.menu) + ' ' + fmt(f.q) + esc(r.unit); }).join('<br>') + '</td></tr>';
+      var conv = convert(r.key, r.total);
+      var st = state.stock[r.key];
+      html += '<tr data-k="' + esc(r.key) + '"><td class="onlyprint"><span class="chk"></span></td>' +
+        '<td><span class="big">' + esc(r.name) + '</span>' + (r.yld < 1 ? ' <span class="from">歩留まり' + fmt(r.yld*100) + '%</span>' : '') +
+        '<div class="from">' + r.from.map(function(f){ return esc(f.menu) + ' ' + fmt(f.q) + esc(r.unit); }).join('／') + '</div></td>' +
+        '<td class="num" data-l="必要な量"><span class="big">' + fmt(r.total) + ' ' + esc(r.unit) + '</span><span class="from">' + bigUnit(r.total, r.unit) + '</span>' + (conv ? '<br><span class="prep">' + conv + '</span>' : '') + '</td>' +
+        '<td class="num" data-l="今ある量"><input class="stock noprint-input" type="number" inputmode="decimal" min="0" step="any" value="' + (st == null ? '' : st) + '" placeholder="—"> <span class="stockval">' + (st == null ? '' : fmt(st) + ' ' + esc(r.unit)) + '</span></td>' +
+        '<td class="num sc" data-l="足りない分">' + shortCell(r) + '</td></tr>';
     });
     html += '</tbody></table></div>';
-    if(state.extra) html += '<p class="hint">※ 予備 +' + fmt(state.extra) + '% を含んだ量です。</p>';
+    var notes = [];
+    if(state.extra) notes.push('予備 +' + fmt(state.extra) + '% を含んだ量です。');
+    if(rows.some(function(r){ return r.yld < 1; })) notes.push('歩留まりを設定した食材は、皮や骨などを取る前の量（用意する量）です。');
+    html += '<p class="hint">' + notes.map(function(n){ return '※ ' + n + '<br>'; }).join('') + '<span class="noprint">※ 「今ある量」を入れると、足りない分が出ます（入れなければ空欄）。</span></p>';
     res.innerHTML = html;
+    var byKey = {}; rows.forEach(function(r){ byKey[r.key] = r; });
+    res.querySelectorAll('tr[data-k]').forEach(function(tr){
+      var inp = tr.querySelector('input.stock'), r = byKey[tr.dataset.k];
+      inp.addEventListener('input', function(){
+        if(inp.value === '') delete state.stock[r.key]; else state.stock[r.key] = Math.max(0, toNum(inp.value));
+        save();
+        tr.querySelector('.sc').innerHTML = shortCell(r);
+        var st = state.stock[r.key];
+        tr.querySelector('.stockval').textContent = st == null ? '' : fmt(st) + ' ' + r.unit;
+      });
+    });
+  }
+  function renderMemos(used){
+    var box = document.getElementById('memos');
+    var parts = [];
+    var wm = state.week[curWd()].memo.trim();
+    if(wm) parts.push('<div class="memo"><b>' + WD[curWd()] + '曜日のメモ</b>' + esc(wm) + '</div>');
+    used.forEach(function(m){ if(m.memo.trim()) parts.push('<div class="memo"><b>' + esc(m.name || '（名前なし）') + '（' + fmt(m.count) + '食）</b>' + esc(m.memo.trim()) + '</div>'); });
+    box.innerHTML = parts.length ? '<h3>仕込みメモ</h3>' + parts.join('') : '';
   }
 
   extraEl.addEventListener('input', function(){ state.extra = Math.max(0, toNum(extraEl.value)); save(); renderResult(); });
-  dateEl.addEventListener('change', renderResult);
+  dateEl.addEventListener('change', function(){ if(allZero()) fillFromWeek(); renderCalc(); });
+  document.getElementById('fillWeek').addEventListener('click', function(){
+    var w = state.week[curWd()];
+    if(!state.menus.some(function(m){ return w.counts[m.id] > 0; })){ alert(WD[curWd()] + '曜日の「いつもの数」はまだ入っていません。食数を入れて「今の数を『いつもの数』にする」を押すか、「④ 曜日ごと」で設定してください。'); return; }
+    fillFromWeek(); renderCalc();
+  });
+  document.getElementById('saveWeek').addEventListener('click', function(){
+    var wd = curWd();
+    if(!confirm('今の食数を、' + WD[wd] + '曜日の「いつもの数」として保存しますか？')) return;
+    state.menus.forEach(function(m){ state.week[wd].counts[m.id] = m.count || 0; });
+    save(); alert(WD[wd] + '曜日の「いつもの数」を保存しました。');
+  });
+  document.getElementById('weekMemo').addEventListener('input', function(e){ state.week[curWd()].memo = e.target.value; save(); renderMemos(state.menus.filter(function(m){ return (m.count||0) > 0; })); });
+  document.getElementById('groupSup').addEventListener('change', function(e){ state.groupSup = e.target.checked; save(); renderResult(); });
+  document.getElementById('clearStock').addEventListener('click', function(){ state.stock = {}; save(); renderResult(); });
   document.getElementById('clearCounts').addEventListener('click', function(){
     state.menus.forEach(function(m){ m.count = 0; }); save(); renderCalc();
   });
   document.getElementById('printBtn').addEventListener('click', function(){ window.print(); });
 
   // ---------- ② メニュー登録 ----------
+  function allIngredients(){
+    var seen = {}, list = [];
+    state.menus.forEach(function(m){ m.items.forEach(function(it){
+      if(!it.name.trim()) return; var k = keyOf(it.name, it.unit);
+      if(!seen[k]){ seen[k] = 1; list.push({key:k, name:it.name.trim(), unit:it.unit.trim()}); }
+    }); });
+    return list;
+  }
+  function refreshNameList(){
+    var names = {}; allIngredients().forEach(function(x){ names[x.name] = 1; });
+    document.getElementById('namelist').innerHTML = Object.keys(names).map(function(n){ return '<option value="' + esc(n) + '">'; }).join('');
+  }
   function renderMenus(){
+    refreshNameList();
     var box = document.getElementById('menus');
     if(!state.menus.length){ box.innerHTML = '<div class="empty">メニューがありません。下のボタンから追加してください。</div>'; return; }
     box.innerHTML = state.menus.map(function(m, mi){
       var rows = m.items.map(function(it, ii){
-        return '<tr><td><input class="iname" data-m="'+mi+'" data-i="'+ii+'" data-f="name" value="'+esc(it.name)+'" placeholder="例：玉ねぎ"></td>' +
+        return '<tr><td><input class="iname" data-m="'+mi+'" data-i="'+ii+'" data-f="name" value="'+esc(it.name)+'" placeholder="例：玉ねぎ" list="namelist"></td>' +
           '<td><input class="iqty" type="number" inputmode="decimal" min="0" step="any" data-m="'+mi+'" data-i="'+ii+'" data-f="qty" value="'+(it.qty||'')+'" placeholder="0"></td>' +
           '<td><input class="iunit" data-m="'+mi+'" data-i="'+ii+'" data-f="unit" value="'+esc(it.unit)+'" placeholder="g" list="unitlist"></td>' +
           '<td><button class="x" title="この食材を消す" data-delitem="'+mi+'-'+ii+'">×</button></td></tr>';
@@ -2657,17 +2858,22 @@ var qrcode = function() {
         '<button class="btn sm" data-copy="'+mi+'">複製</button>' +
         '<button class="btn sm danger" data-delmenu="'+mi+'">削除</button></div>' +
         '<div class="tblwrap"><table class="ing"><thead><tr><th>食材</th><th>1食あたり</th><th>単位</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-        '<div class="btns" style="margin-top:6px"><button class="btn sm" data-additem="'+mi+'">＋ 食材を追加</button></div></div>';
-    }).join('') + '<datalist id="unitlist"><option value="g"><option value="ml"><option value="個"><option value="枚"><option value="本"><option value="袋"><option value="パック"><option value="kg"><option value="L"></datalist>';
+        '<div class="btns" style="margin-top:6px"><button class="btn sm" data-additem="'+mi+'">＋ 食材を追加</button></div>' +
+        '<textarea class="mmemo" data-m="'+mi+'" rows="2" placeholder="仕込みメモ・手順（例：玉ねぎはあめ色まで炒めて冷ます）。食数が入った日に、仕込み表と一緒に表示・印刷されます。">' + esc(m.memo) + '</textarea></div>';
+    }).join('');
 
     box.querySelectorAll('input.mname').forEach(function(inp){
       inp.addEventListener('input', function(){ state.menus[+inp.dataset.m].name = inp.value; save(); });
+    });
+    box.querySelectorAll('textarea.mmemo').forEach(function(ta){
+      ta.addEventListener('input', function(){ state.menus[+ta.dataset.m].memo = ta.value; save(); });
     });
     box.querySelectorAll('.ing input').forEach(function(inp){
       inp.addEventListener('input', function(){
         var it = state.menus[+inp.dataset.m].items[+inp.dataset.i];
         it[inp.dataset.f] = inp.dataset.f === 'qty' ? toNum(inp.value) : inp.value; save();
       });
+      if(inp.dataset.f === 'name') inp.addEventListener('change', refreshNameList);
     });
     box.querySelectorAll('[data-additem]').forEach(function(b){ b.addEventListener('click', function(){
       var mi = +b.dataset.additem; state.menus[mi].items.push({name:'', qty:0, unit:'g'}); save(); renderMenus();
@@ -2678,7 +2884,10 @@ var qrcode = function() {
     }); });
     box.querySelectorAll('[data-delmenu]').forEach(function(b){ b.addEventListener('click', function(){
       var m = state.menus[+b.dataset.delmenu];
-      if(confirm('「' + (m.name||'名前なし') + '」を削除しますか？')){ state.menus.splice(+b.dataset.delmenu,1); save(); renderMenus(); }
+      if(confirm('「' + (m.name||'名前なし') + '」を削除しますか？')){
+        for(var d=0; d<7; d++) delete state.week[d].counts[m.id];
+        state.menus.splice(+b.dataset.delmenu,1); save(); renderMenus();
+      }
     }); });
     box.querySelectorAll('[data-copy]').forEach(function(b){ b.addEventListener('click', function(){
       var mi = +b.dataset.copy, m = JSON.parse(JSON.stringify(state.menus[mi]));
@@ -2689,45 +2898,70 @@ var qrcode = function() {
     }); });
   }
   document.getElementById('addMenu').addEventListener('click', function(){
-    state.menus.push({id:uid(), name:'', count:0, items:[{name:'', qty:0, unit:'g'}]}); save(); renderMenus();
+    state.menus.push({id:uid(), name:'', count:0, memo:'', items:[{name:'', qty:0, unit:'g'}]}); save(); renderMenus();
     var ins = document.querySelectorAll('#menus input.mname'); if(ins.length) ins[ins.length-1].focus();
   });
 
-  // ---------- ③ 仕込み単位 ----------
-  function allIngredients(){
-    var seen = {}, list = [];
-    state.menus.forEach(function(m){ m.items.forEach(function(it){
-      if(!it.name.trim()) return; var k = keyOf(it.name, it.unit);
-      if(!seen[k]){ seen[k] = 1; list.push({key:k, name:it.name.trim(), unit:it.unit.trim()}); }
-    }); });
-    return list;
-  }
+  // ---------- ③ 食材の設定 ----------
   function renderUnits(){
     var tb = document.getElementById('units'), list = allIngredients();
-    if(!list.length){ tb.innerHTML = '<tr><td colspan="4"><div class="empty">先に「② メニュー登録」で食材を登録してください。</div></td></tr>'; return; }
+    var sups = {}; Object.keys(state.units).forEach(function(k){ var s = state.units[k].sup.trim(); if(s) sups[s] = 1; });
+    document.getElementById('suplist').innerHTML = Object.keys(sups).map(function(s){ return '<option value="' + esc(s) + '">'; }).join('');
+    if(!list.length){ tb.innerHTML = '<tr><td colspan="6"><div class="empty">先に「② メニュー登録」で食材を登録してください。</div></td></tr>'; return; }
     tb.innerHTML = list.map(function(x){
-      var u = state.units[x.key] || {label:'', size:0, round:'none'};
+      var u = unitOf(x.key), k = esc(x.key);
       return '<tr><td><b>' + esc(x.name) + '</b> <span class="from">（' + (esc(x.unit)||'単位なし') + '）</span></td>' +
-        '<td><input data-k="'+esc(x.key)+'" data-f="label" value="'+esc(u.label)+'" placeholder="例：仕込み・個・袋"></td>' +
-        '<td class="num"><input class="n" type="number" inputmode="decimal" min="0" step="any" data-k="'+esc(x.key)+'" data-f="size" value="'+(u.size||'')+'" placeholder="0"> ' + esc(x.unit) + '</td>' +
-        '<td><select data-k="'+esc(x.key)+'" data-f="round">' +
+        '<td><input data-k="'+k+'" data-f="label" value="'+esc(u.label)+'" placeholder="個・袋など"></td>' +
+        '<td class="num"><input class="n" type="number" inputmode="decimal" min="0" step="any" data-k="'+k+'" data-f="size" value="'+(u.size||'')+'" placeholder="0"> ' + esc(x.unit) + '</td>' +
+        '<td><select data-k="'+k+'" data-f="round">' +
           '<option value="none"'+(u.round==='none'?' selected':'')+'>そのまま</option>' +
-          '<option value="0.5"'+(u.round==='0.5'?' selected':'')+'>0.5単位で切り上げ</option>' +
-          '<option value="1"'+(u.round==='1'?' selected':'')+'>1単位で切り上げ</option></select></td></tr>';
+          '<option value="0.5"'+(u.round==='0.5'?' selected':'')+'>0.5で切り上げ</option>' +
+          '<option value="1"'+(u.round==='1'?' selected':'')+'>1で切り上げ</option></select></td>' +
+        '<td class="num"><input class="n" type="number" inputmode="decimal" min="1" max="100" step="any" data-k="'+k+'" data-f="yld" value="'+(u.yld||'')+'" placeholder="100"> %</td>' +
+        '<td><input data-k="'+k+'" data-f="sup" value="'+esc(u.sup)+'" placeholder="例：〇〇青果" list="suplist"></td></tr>';
     }).join('');
     tb.querySelectorAll('input,select').forEach(function(el){
       el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', function(){
-        var k = el.dataset.k; if(!state.units[k]) state.units[k] = {label:'', size:0, round:'none'};
-        state.units[k][el.dataset.f] = el.dataset.f === 'size' ? toNum(el.value) : el.value; save();
+        var k = el.dataset.k; if(!state.units[k]) state.units[k] = normUnit();
+        var f = el.dataset.f;
+        state.units[k][f] = (f === 'size' || f === 'yld') ? toNum(el.value) : el.value;
+        if(f === 'yld' && state.units[k].yld > 100) state.units[k].yld = 100;
+        save();
       });
     });
   }
 
-  // ---------- 保存・読み込み ----------
+  // ---------- ④ 曜日ごと ----------
+  function renderWeek(){
+    var t = document.getElementById('weekBox');
+    if(!state.menus.length){ t.innerHTML = '<div class="empty">先に「② メニュー登録」でメニューを登録してください。</div>'; return; }
+    var html = '<div class="tblwrap"><table class="week"><thead><tr><th class="nm">メニュー</th>' + WD_ORDER.map(function(d){ return '<th class="num">' + WD[d] + '</th>'; }).join('') + '</tr></thead><tbody>';
+    state.menus.forEach(function(m){
+      html += '<tr><td class="nm">' + (esc(m.name) || '（名前なし）') + '</td>' + WD_ORDER.map(function(d){
+        var v = state.week[d].counts[m.id];
+        return '<td class="num"><input type="number" inputmode="decimal" min="0" step="1" data-d="'+d+'" data-id="'+esc(m.id)+'" value="'+(v ? v : '')+'" placeholder="0"></td>';
+      }).join('') + '</tr>';
+    });
+    html += '</tbody></table></div><table class="week" style="margin-top:12px"><thead><tr><th style="width:3em">曜日</th><th>メモ（毎週その曜日に表示・印刷）</th></tr></thead><tbody>';
+    WD_ORDER.forEach(function(d){
+      html += '<tr class="memorow"><td><b>' + WD[d] + '</b></td><td><textarea rows="1" data-memo="'+d+'" placeholder="例：業者の納品日・ソースを多めに">' + esc(state.week[d].memo) + '</textarea></td></tr>';
+    });
+    html += '</tbody></table>';
+    t.innerHTML = html;
+    t.querySelectorAll('input[data-d]').forEach(function(inp){
+      inp.addEventListener('input', function(){ state.week[+inp.dataset.d].counts[inp.dataset.id] = toNum(inp.value); save(); });
+      inp.addEventListener('focus', function(){ inp.select(); });
+    });
+    t.querySelectorAll('textarea[data-memo]').forEach(function(ta){
+      ta.addEventListener('input', function(){ state.week[+ta.dataset.memo].memo = ta.value; save(); });
+    });
+  }
+
+  // ---------- バックアップ ----------
   function msg(t){ var m = document.getElementById('dataMsg'); m.textContent = t; m.style.display = 'block'; }
   document.getElementById('exportBtn').addEventListener('click', function(){
     var d = new Date(), name = '仕込みデータ_' + d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0') + '.json';
-    var blob = new Blob([JSON.stringify({app:'shikomi', version:1, data:state}, null, 1)], {type:'application/json'});
+    var blob = new Blob([JSON.stringify({app:'shikomi', version:2, data:state}, null, 1)], {type:'application/json'});
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
     msg('「' + name + '」を保存しました。');
@@ -2750,9 +2984,8 @@ var qrcode = function() {
     if(confirm('今の内容を消して、見本のデータを入れますか？')){ state = sample(); save(); renderAll(); msg('見本のデータを入れました。'); }
   });
   document.getElementById('resetBtn').addEventListener('click', function(){
-    if(confirm('メニュー・食数・仕込み単位をすべて消します。よろしいですか？')){ state = blank(); save(); renderAll(); msg('すべて消しました。'); }
+    if(confirm('メニュー・食数・食材の設定・曜日ごとの設定をすべて消します。よろしいですか？')){ state = blank(); save(); renderAll(); msg('すべて消しました。'); }
   });
-
 
   // ---------- ほかの端末に移す ----------
   var CODE_MAX = 2800; // QRコード（誤り訂正L）に入る目安の文字数
@@ -2760,16 +2993,23 @@ var qrcode = function() {
   function unb64url(t){ t=t.replace(/-/g,'+').replace(/_/g,'/'); while(t.length%4) t+='='; var s=atob(t), b=new Uint8Array(s.length); for(var i=0;i<s.length;i++) b[i]=s.charCodeAt(i); return b; }
   function pipe(bytes, stream){ return new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer().then(function(a){ return new Uint8Array(a); }); }
   function packData(){
-    // 短くするため配列にする
     var units = {};
-    Object.keys(state.units).forEach(function(k){ var u = state.units[k]; if(u.label.trim() && u.size>0) units[k] = [u.label, u.size, u.round]; });
-    return {v:1, m: state.menus.map(function(m){ return [m.name, m.items.filter(function(i){ return i.name.trim(); }).map(function(i){ return [i.name, i.qty, i.unit]; })]; }), u: units};
+    Object.keys(state.units).forEach(function(k){
+      var u = state.units[k];
+      if((u.label.trim() && u.size > 0) || u.yld > 0 || u.sup.trim()) units[k] = [u.label, u.size, u.round, u.yld, u.sup];
+    });
+    var week = [];
+    for(var d=0; d<7; d++) week.push([state.menus.map(function(m){ return state.week[d].counts[m.id] || 0; }), state.week[d].memo]);
+    return {v:2, m: state.menus.map(function(m){ return [m.name, m.items.filter(function(i){ return i.name.trim(); }).map(function(i){ return [i.name, i.qty, i.unit]; }), m.memo]; }), u: units, w: week};
   }
   function unpackData(p){
-    if(!p || p.v !== 1 || !Array.isArray(p.m)) throw new Error('bad');
+    if(!p || (p.v !== 1 && p.v !== 2) || !Array.isArray(p.m)) throw new Error('bad');
     var units = {};
-    Object.keys(p.u||{}).forEach(function(k){ var u = p.u[k]; units[k] = {label:u[0], size:u[1], round:u[2]}; });
-    return {menus: p.m.map(function(m){ return {name:m[0], count:0, items:(m[1]||[]).map(function(i){ return {name:i[0], qty:i[1], unit:i[2]}; })}; }), units: units};
+    Object.keys(p.u||{}).forEach(function(k){ var u = p.u[k]; units[k] = {label:u[0], size:u[1], round:u[2], yld:u[3], sup:u[4]}; });
+    var menus = p.m.map(function(m){ return {id:uid(), name:m[0], count:0, memo:m[2]||'', items:(m[1]||[]).map(function(i){ return {name:i[0], qty:i[1], unit:i[2]}; })}; });
+    var week = emptyWeek();
+    (p.w||[]).forEach(function(w, d){ if(d > 6 || !w) return; week[d].memo = w[1]||''; (w[0]||[]).forEach(function(c, i){ if(menus[i]) week[d].counts[menus[i].id] = c; }); });
+    return {menus: menus, units: units, week: week};
   }
   function encode(){
     var bytes = new TextEncoder().encode(JSON.stringify(packData()));
@@ -2782,7 +3022,8 @@ var qrcode = function() {
     code = String(code||'').trim();
     var m = code.match(/[#&]d=([A-Za-z0-9_-]+)/); if(m) code = m[1];
     code = code.replace(/\s+/g,'');
-    var kind = code.charAt(0), bytes = unb64url(code.slice(1));
+    var kind = code.charAt(0), bytes;
+    try{ bytes = unb64url(code.slice(1)); }catch(e){ return Promise.reject(e); }
     var p = kind === 'z' ? (typeof DecompressionStream === 'function' ? pipe(bytes, new DecompressionStream('deflate-raw')) : Promise.reject(new Error('old')))
           : kind === 'j' ? Promise.resolve(bytes) : Promise.reject(new Error('bad'));
     return p.then(function(b){ return unpackData(JSON.parse(new TextDecoder().decode(b))); });
@@ -2817,9 +3058,12 @@ var qrcode = function() {
     try{ navigator.clipboard.writeText(ta.value).then(function(){ moveMsg('コピーしました。'); }, fallback); }catch(e){ fallback(); }
   });
   function applyMoved(d){
-    state.menus = d.menus.map(function(m){ return {id:uid(), name:String(m.name||''), count:0, items:m.items.map(function(i){ return {name:String(i.name||''), qty:toNum(i.qty), unit:String(i.unit||'')}; })}; });
+    state.menus = d.menus.map(function(m){ return {id:m.id, name:String(m.name||''), count:0, memo:String(m.memo||''), items:m.items.map(function(i){ return {name:String(i.name||''), qty:toNum(i.qty), unit:String(i.unit||'')}; })}; });
     state.units = {};
-    Object.keys(d.units).forEach(function(k){ var u = d.units[k]; state.units[k] = {label:String(u.label||''), size:toNum(u.size), round:String(u.round||'none')}; });
+    Object.keys(d.units).forEach(function(k){ state.units[k] = normUnit(d.units[k]); });
+    state.week = emptyWeek();
+    for(var i=0;i<7;i++){ state.week[i].memo = String(d.week[i].memo||''); Object.keys(d.week[i].counts).forEach(function(id){ state.week[i].counts[id] = toNum(d.week[i].counts[id]); }); }
+    state.stock = {};
     save(); renderAll();
   }
   var BAD = 'このコードは読み込めませんでした。コードが途中で切れていないか確かめてください。';
@@ -2827,12 +3071,11 @@ var qrcode = function() {
     var t = document.getElementById('pasteCode').value;
     if(!t.trim()){ moveMsg('コードを貼り付けてください。'); return; }
     decode(t).then(function(d){
-      if(!confirm('メニュー ' + d.menus.length + ' 件を読み込みます。この端末のメニューと仕込み単位は置きかわります。よろしいですか？')) return;
+      if(!confirm('メニュー ' + d.menus.length + ' 件を読み込みます。この端末のメニュー・食材の設定・曜日ごとの設定は置きかわります。よろしいですか？')) return;
       applyMoved(d); document.getElementById('pasteCode').value = '';
       moveMsg('読み込みました（メニュー ' + d.menus.length + ' 件）。');
     }).catch(function(){ moveMsg(BAD); });
   });
-  // QRコードから開いたとき
   var pending = null;
   function clearHash(){ try{ history.replaceState(null, '', pageUrl()); }catch(e){ location.hash = ''; } }
   if(/[#&]d=/.test(location.hash)){
@@ -2852,8 +3095,9 @@ var qrcode = function() {
   });
   document.getElementById('incomingNo').addEventListener('click', function(){ pending = null; clearHash(); document.getElementById('incoming').style.display = 'none'; });
 
-  function renderAll(){ renderCalc(); renderMenus(); renderUnits(); }
+  function renderAll(){ renderCalc(); renderMenus(); renderUnits(); renderWeek(); }
   state = load();
+  if(allZero()) fillFromWeek();
   renderAll();
 })();
 </script>
